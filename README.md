@@ -6,12 +6,14 @@ Linux remains responsible for the kernel, device drivers, networking, and hardwa
 
 ## Current prototype
 
-- Desktop workspace with a multi-window manager
-- Bottom taskbar and application launcher
-- MB Files: browse folders and files
-- MB Terminal: execute commands as the logged-in Linux user
-- MB Settings: basic system information
-- About MB OS
+- Multi-window desktop workspace with animated window opening
+- Draggable desktop shortcuts for Files, Terminal, Settings, and About
+- Searchable MB application launcher
+- Persistent wallpaper selection
+- Bottom taskbar with active-window buttons
+- Notification center and optional system-tray menu
+- Basic network and battery status (availability depends on Linux system services)
+- MB Files, MB Terminal, MB Settings, and About MB OS
 
 ## Install on Raspberry Pi OS
 
@@ -34,10 +36,17 @@ python3 -m pip install -r requirements.txt
 python3 main.py
 ```
 
+## Notes
+
+- Wallpaper selection is saved in the user's desktop settings.
+- Network status uses NetworkManager's `nmcli` command when available.
+- Battery status is read from Linux power-supply information when the device exposes it.
+- The system tray is shown only when the active desktop environment provides a system tray.
+- MB Terminal runs commands with the permissions of the logged-in user. Do not launch MB OS as root.
+
 ## Roadmap
 
-1. Desktop icons, wallpaper selection, and drag-and-drop
-2. File operations, previews, and search
-3. Persistent themes and settings
-4. Notifications, sound, and network status
-5. Login/startup integration and a dedicated Raspberry Pi OS image
+1. File operations, previews, and search
+2. Persistent theme controls and appearance settings
+3. Real audio controls and richer network controls
+4. Login/startup integration and a dedicated Raspberry Pi OS image
