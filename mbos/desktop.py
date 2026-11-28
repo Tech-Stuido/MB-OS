@@ -214,7 +214,30 @@ class Desktop(QMainWindow):
                     pass
         if not found_battery:
             parts.append("Battery: n/a")
+        try:
+            audio = subprocess.run(
+                ["amixer", "get", "Master"], capture_output=True, text=True,
+                timeout=2, check=False
+            )
+            import re
+            match = re.search(r"\[(\d{1,3})%\]", audio.stdout)
+            parts.append(f"Volume: {match.group(1)}%" if match else "Volume: n/a")
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            parts.append("Volume: n/a")
         self.status_label.setText("  •  ".join(parts))
+
+    def change_volume(self, command):
+        try:
+            result = subprocess.run(
+                ["amixer", "sset", "Master", command],
+                capture_output=True, text=True, timeout=2, check=False
+            )
+            if result.returncode == 0:
+                self.update_status()
+            else:
+                self.notify("Sound", "No compatible ALSA Master control was found.")
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            self.notify("Sound", "Install or configure ALSA amixer to control volume.")
 
     def _build_tray(self):
         self.tray = None
@@ -231,6 +254,17 @@ class Desktop(QMainWindow):
             action = QAction(label, self)
             action.triggered.connect(callback)
             menu.addAction(action)
+        sound_menu = menu.addMenu("Volume")
+        for label, command in [
+            ("Volume up", "5%+"),
+            ("Volume down", "5%-"),
+            ("Mute / unmute", "toggle"),
+        ]:
+            sound_action = QAction(label, self)
+            sound_action.triggered.connect(
+                lambda checked=False, value=command: self.change_volume(value)
+            )
+            sound_menu.addAction(sound_action)
         menu.addSeparator()
         exit_action = QAction("Exit MB OS", self)
         exit_action.triggered.connect(self.close)
